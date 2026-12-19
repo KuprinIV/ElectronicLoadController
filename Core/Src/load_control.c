@@ -221,10 +221,15 @@ static void setEnabled(uint8_t state)
 static int16_t getEncoderOffset(void)
 {
 	int16_t offset = 0;
+	int16_t delta = 0;
+	static int16_t b;
+
 	encoder_cntr = TIM2->CNT;
-	if(encoder_cntr > encoder_cntr_prev+1 || encoder_cntr < encoder_cntr_prev-1)
+	if(encoder_cntr != encoder_cntr_prev)
 	{
-		offset = (int16_t)(encoder_cntr_prev - encoder_cntr);
+		delta = (int16_t)(encoder_cntr_prev - encoder_cntr + b);
+		offset = delta/2;
+		b = delta - 2*offset;
 		encoder_cntr_prev = encoder_cntr;
 	}
 	return offset;

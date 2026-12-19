@@ -52,6 +52,7 @@ static uint32_t mode_current_item = 1;
 static uint32_t calibration_current_item = 1;
 static uint32_t menu_current_item = 1;
 static uint8_t is_message_box_shown = 0;
+static uint8_t is_window_updated = 0;
 
 /**
   * @brief  Initialize interface windows
@@ -143,8 +144,7 @@ static void goToNextWindowOrItem(void)
 		}
 	}
 
-	// update display
-	st7565_drv->updateBuffer();
+	is_window_updated = 1;
 }
 
 /**
@@ -173,8 +173,7 @@ static void updateWindowParameters(Action encoder_offset_action)
 			break;
 	}
 
-	// update display
-	st7565_drv->updateBuffer();
+	is_window_updated = 1;
 }
 
 /**
@@ -184,9 +183,16 @@ static void updateWindowParameters(Action encoder_offset_action)
   */
 static void refreshWindow(void)
 {
-	st7565_drv->clearBuffer();
-	CurrentWnd->callback(CurrentWnd, &loadData, NoAction, NoAction);
+	if(is_window_updated)
+	{
+		is_window_updated = 0;
+	}
+	else
+	{
+		CurrentWnd->callback(CurrentWnd, &loadData, NoAction, NoAction);
+	}
 	st7565_drv->updateBuffer();
+	st7565_drv->clearBuffer();
 }
 
 /**
@@ -229,6 +235,7 @@ static int DisplayMainWindow(pWindow wnd, pData data, Action item_action, Action
     const char* units[2] = {" B", " A"};
     const char vdis_pre_string[] = "Vdis:";
     const char iset_pre_string[] = "Iset:";
+    int tim_cntr = (int)(TIM2->CNT);
 
     // calculate battery charge percentage
     if(data->vbat > VBAT_LOW)
@@ -392,6 +399,13 @@ static int DisplayMainWindow(pWindow wnd, pData data, Action item_action, Action
         print2str_drv->PrintFloat(wnd->strings[5].Text, iset_pre_string, &params[1], &units[1], &precisions[1], 1);
     }
 
+
+//    wnd->strings[6].x_pos = 1;
+//    wnd->strings[6].y_pos = 40;
+//    wnd->strings[6].align = AlignLeft;
+//    wnd->strings[6].font = font6x8;
+//    wnd->strings[6].inverted = NotInverted;
+//    print2str_drv->PrintInteger(wnd->strings[6].Text, "", &tim_cntr, NULL, 1);
 
     wnd->StringsQuantity = 6;
 
